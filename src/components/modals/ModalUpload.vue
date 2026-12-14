@@ -89,6 +89,7 @@ onMounted(() => {
     // 	{title : "Zip files", extensions : "zip"}
     // ],
     headers: {
+      ...(window.curoParams?.identity && {identity: window.curoParams.identity}),
       ...(csrf && {'X-CSRF-Token' : csrf})
     },
 

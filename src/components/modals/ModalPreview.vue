@@ -7,7 +7,7 @@
           <Image v-else-if="loadPreview('image')" :selection="selection" @load="setLoad(true)"/>
           <Video v-else-if="loadPreview('video')" :selection="selection" @load="setLoad(true)"/>
           <Audio v-else-if="loadPreview('audio')" :selection="selection" @load="setLoad(true)"/>
-          <Pdf v-else-if="loadPreview('application/pdf')" :selection="selection" @load="setLoad(true)"/>
+<!--          <Pdf v-else-if="loadPreview('application/pdf')" :selection="selection" @load="setLoad(true)"/>-->
           <Default v-else :selection="selection" @load="setLoad(true)"/>
         </div>
 
@@ -32,6 +32,7 @@
     <template v-slot:buttons>
       <button type="button" @click="emitter.emit('vf-modal-close')" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-gray-400 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">{{ t('Close') }}</button>
       <button type="button" @click="download()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-gray-400 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">{{ t('Download') }}</button>
+      <button v-if="loadPreview('application/pdf') || loadPreview('image')" type="button" @click="preview()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-gray-400 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">{{ t('Preview') }}</button>
     </template>
   </v-f-modal-layout>
 </template>
@@ -69,7 +70,24 @@ const props = defineProps({
 const loadPreview = (type) => (props.selection.item.mime_type ?? '').startsWith(type)
 
 const download = () => {
+  // TODO anton how to generalize
   const url = apiUrl.value + '?' + buildURLQuery({q:'download', adapter: props.selection.adapter, path: props.selection.item.path});
-  emitter.emit('vf-download', url)
+  if (window.parent && window.parent.xtMsgPrint2Ui) {
+    window.parent.xtMsgPrint2Ui('TOOLBOX_DOWNLOAD_REMOTE_FILE', {
+      file: { path: url, name: props.selection.item.basename },
+      forceDownload: true
+    })
+  } else {
+    emitter.emit('vf-download', url)
+  }
+}
+const preview = () => {
+  const url = apiUrl.value + '?' + buildURLQuery({q:'preview', adapter: props.selection.adapter, path: props.selection.item.path});
+  if (window.parent && window.parent.xtMsgPrint2Ui) {
+    window.parent.xtMsgPrint2Ui('TOOLBOX_DOWNLOAD_REMOTE_FILE', {
+      file: { path: url, name: props.selection.item.basename },
+      forceDownload: false
+    })
+  }
 }
 </script>

@@ -1,13 +1,16 @@
+import buildURLQuery from './buildURLQuery.js';
+
 export const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
 export default (url, {method = 'get', params = {}, json = true, signal = null}) => {
-    const init = {method: method};
+    const init = {method: method, headers: {
+        ...(window.curoParams?.identity && {identity: window.curoParams.identity})
+    }};
     init.signal = signal;
 
     if (method == 'get') {
-        url += '?' + new URLSearchParams(params);
+        url += '?' + buildURLQuery(params);
     } else {
-        init.headers = {};
 
         if (csrf) {
             init.headers['X-CSRF-Token'] = csrf;

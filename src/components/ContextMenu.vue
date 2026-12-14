@@ -105,8 +105,16 @@ const menuItems = {
         q: 'download',
         adapter: props.current.adapter,
         path: selectedItems.value[0].path
-      });
-      emitter.emit('vf-download', url);
+      })
+      // TODO anton how to generalize
+      if (window.parent && window.parent.xtMsgPrint2Ui) {
+        window.parent.xtMsgPrint2Ui('TOOLBOX_DOWNLOAD_REMOTE_FILE', {
+          file: { path: url, name: selectedItems.value[0].basename },
+          forceDownload: true
+        })
+      } else {
+        emitter.emit('vf-download', url);
+      }
     },
   },
   archive: {
